@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header Section -->
+    <header class="app-header">
+      <h1>My To-Do List</h1>
+      <p class="subtitle">Keep track of your daily tasks easily</p>
+    </header>
+
+    <!-- Add Task Form -->
+    <form id="todoForm" class="todo-form">
+      <input
+        type="text"
+        id="taskInput"
+        class="task-input"
+        placeholder="Enter a new task..."
+        aria-label="Task name"
+      />
+      <select id="categorySelect" class="category-select" aria-label="Task category">
+        <option value="Study">Study</option>
+        <option value="Personal">Personal</option>
+        <option value="Work">Work</option>
+      </select>
+      <button type="submit" id="addBtn" class="add-btn">Add Task</button>
+    </form>
+    <p id="errorMessage" class="error-message" role="alert"></p>
+
+    <!-- Filter & Summary Bar -->
+    <div class="toolbar">
+      <div class="filter-buttons" role="group" aria-label="Filter tasks">
+        <button type="button" class="filter-btn active" data-filter="all">All</button>
+        <button type="button" class="filter-btn" data-filter="pending">Pending</button>
+        <button type="button" class="filter-btn" data-filter="completed">Completed</button>
+      </div>
+      <div class="task-stats">
+        <span id="pendingCount">0</span> left &bull; <span id="totalCount">0</span> total
+      </div>
+    </div>
+
+    <!-- Task List -->
+    <ul id="taskList" class="task-list"></ul>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state">
+      <p>No tasks here yet! Add a task above to get started.</p>
+    </div>
+
+    <!-- Footer Actions -->
+    <footer class="app-footer">
+      <button type="button" id="clearCompletedBtn" class="clear-btn">Clear Completed Tasks</button>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
