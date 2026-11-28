@@ -1,0 +1,286 @@
+/* ==========================================================================
+   TASK MANAGEMENT SYSTEM — STYLESHEET
+   Sections: 1 theme colours · 2 resets · 3 shell/header · 4 buttons
+             5 dashboard · 6 task list · 7 empty states · 8 form
+             9 toasts · 10 animations · 11 responsive rules
+   JavaScript only adds/removes the "dark" class on <html>; CSS swaps colours.
+   ========================================================================== */
+
+/* 1. THEME COLOURS — change a value here and every rule using it updates. */
+:root {
+  --page-bg: #f8fafc; --page-text: #0f172a; --surface: #ffffff;
+  --border-subtle: rgba(226, 232, 240, 0.8); --border: #e2e8f0;
+  --text-muted: #64748b; --text-faint: #94a3b8;
+  --hover-bg: #f1f5f9; --header-bg: rgba(255, 255, 255, 0.85);
+  --field-bg: #ffffff; --field-border: #cbd5e1; --disabled-bg: #f1f5f9;
+  --accent: #4f46e5; --accent-hover: #4338ca;
+  --accent-soft: #eef2ff; --accent-text: #4338ca;
+  --secondary-button-bg: #ffffff; --secondary-button-border: #cbd5e1;
+  --secondary-button-text: #334155; --secondary-button-hover: #f8fafc;
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --card-shadow-large: 0 4px 6px rgba(15, 23, 42, 0.04), 0 20px 40px rgba(15, 23, 42, 0.1);
+  --focus-ring-background: #f8fafc;
+}
+
+html.dark {
+  color-scheme: dark;
+  --page-bg: #020617; --page-text: #f1f5f9; --surface: #0f172a;
+  --border-subtle: #1e293b; --border: #1e293b;
+  --text-muted: #94a3b8; --text-faint: #64748b;
+  --hover-bg: #1e293b; --header-bg: rgba(2, 6, 23, 0.85);
+  --field-bg: #1e293b; --field-border: #334155; --disabled-bg: rgba(30, 41, 59, 0.6);
+  --accent-soft: rgba(99, 102, 241, 0.15); --accent-text: #a5b4fc;
+  --secondary-button-bg: #1e293b; --secondary-button-border: #334155;
+  --secondary-button-text: #e2e8f0; --secondary-button-hover: #334155;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.24);
+  --card-shadow-large: 0 4px 6px rgba(0, 0, 0, 0.2), 0 20px 40px rgba(0, 0, 0, 0.3);
+  --focus-ring-background: #020617;
+}
+
+/* 2. BASIC RESETS — consistent behaviour across browsers. */
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #94a3b880 transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { border-radius: 9999px; background: #94a3b880; }
+*::-webkit-scrollbar-track { background: transparent; }
+html { height: 100%; scroll-behavior: smooth; }
+body { margin: 0; min-height: 100%; background: var(--page-bg); color: var(--page-text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; transition: background 0.3s, color 0.3s; }
+::selection { background: #c7d2fe; color: #1e1b4b; }
+html.dark ::selection { background: #6366f166; color: #ffffff; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; } /* icon definitions stay invisible */
+.icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* 3. PAGE SHELL AND HEADER — the shell keeps the footer at the bottom. */
+.app-shell { display: flex; min-height: 100vh; flex-direction: column; }
+.site-header { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--border-subtle); background: var(--header-bg); backdrop-filter: blur(20px); transition: background 0.3s, border-color 0.3s; }
+.nav-inner { display: flex; height: 64px; max-width: 1280px; margin: 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; }
+.brand { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.brand-icon { display: flex; height: 40px; width: 40px; flex: none; align-items: center; justify-content: center; border-radius: 12px; background: linear-gradient(135deg, #6366f1, #7c3aed); color: #ffffff; box-shadow: 0 8px 18px rgba(99, 102, 241, 0.28); transition: transform 0.2s; }
+.brand:hover .brand-icon { transform: scale(1.05); }
+.brand-text { min-width: 0; line-height: 1.25; }
+.brand-title { display: block; overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.brand-subtitle { display: none; color: var(--text-muted); font-size: 12px; }
+.nav-actions { display: flex; flex: none; align-items: center; gap: 8px; }
+.nav-link { display: none; align-items: center; gap: 8px; border-radius: 12px; padding: 8px 12px; color: var(--text-muted); font-size: 14px; font-weight: 600; transition: background 0.2s, color 0.2s; }
+.nav-link:hover { background: var(--hover-bg); }
+.nav-link.active { background: var(--accent-soft); color: var(--accent-text); }
+
+/* Theme switch: a pill with a sliding knob and two small icons. */
+.theme-toggle { position: relative; display: flex; height: 36px; width: 72px; flex: none; align-items: center; justify-content: space-between; border: 1px solid var(--secondary-button-border); border-radius: 9999px; padding: 0 6px; background: var(--hover-bg); box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08); transition: border-color 0.3s, background 0.3s; }
+.theme-toggle:hover { border-color: #818cf8; }
+.theme-knob { position: absolute; top: 3px; left: 3px; height: 28px; width: 28px; border-radius: 9999px; background: #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.05); transition: transform 0.3s; }
+html.dark .theme-knob { background: #475569; transform: translateX(36px); }
+.theme-sun { color: #f59e0b; }
+html.dark .theme-sun { color: var(--text-faint); }
+.theme-moon { color: var(--text-faint); }
+html.dark .theme-moon { color: #c7d2fe; }
+
+/* Keyboard users get a visible focus ring. */
+.theme-toggle:focus-visible, .btn:focus-visible, .input-field:focus-visible, .nav-link:focus-visible, .task-row:focus-visible, .task-card:focus-visible, .icon-btn:focus-visible, .toast-close:focus-visible, .clear-search:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-background), 0 0 0 4px #6366f1; }
+
+/* 4. BUTTONS — .btn holds shared styling, modifier classes add colour. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: transform 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.btn-primary { border: 1px solid transparent; background: var(--accent); color: #ffffff; box-shadow: 0 8px 18px rgba(79, 70, 229, 0.22); }
+.btn-primary:hover { background: var(--accent-hover); box-shadow: 0 12px 24px rgba(79, 70, 229, 0.28); }
+.btn-secondary { border: 1px solid var(--secondary-button-border); background: var(--secondary-button-bg); color: var(--secondary-button-text); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
+.btn-secondary:hover { border-color: var(--text-muted); background: var(--secondary-button-hover); }
+.btn-compact { padding: 10px 12px; }
+.btn-white { gap: 8px; border-radius: 12px; padding: 12px 20px; background: #ffffff; color: #4338ca; font-size: 14px; font-weight: 700; box-shadow: 0 10px 24px rgba(49, 46, 129, 0.2); }
+.btn-white:hover { transform: translateY(-2px); background: #eef2ff; }
+
+/* 5. DASHBOARD CONTENT — hero banner and the card holding the task list. */
+.main-content { width: 100%; max-width: 1280px; flex: 1; margin: 0 auto; padding: 24px 16px 32px; }
+.page-stack { display: flex; flex-direction: column; gap: 24px; }
+.page-narrow { max-width: 896px; margin: 0 auto; }
+.page-fade { animation: fade-in 0.35s ease-out both; }
+.form-pop { animation: pop-in 0.25s ease-out both; }
+.site-footer { border-top: 1px solid var(--border-subtle); padding: 20px 16px; color: var(--text-faint); font-size: 12px; text-align: center; transition: border-color 0.3s, color 0.3s; }
+.hero { position: relative; overflow: hidden; border-radius: 16px; padding: 32px 24px; background: linear-gradient(135deg, #4f46e5 0%, #4f46e5 45%, #6d28d9 100%); box-shadow: var(--card-shadow-large); color: #ffffff; }
+.hero-blob-one, .hero-blob-two { position: absolute; pointer-events: none; border-radius: 9999px; filter: blur(56px); }
+.hero-blob-one { top: -96px; right: -80px; height: 256px; width: 256px; background: rgba(255, 255, 255, 0.1); }
+.hero-blob-two { bottom: -96px; left: 33%; height: 224px; width: 224px; background: rgba(232, 121, 249, 0.2); }
+.hero-inner { position: relative; display: flex; flex-direction: column; gap: 28px; }
+.hero-copy { max-width: 560px; }
+.hero-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; padding: 4px 12px; background: rgba(255, 255, 255, 0.15); color: #e0e7ff; font-size: 12px; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
+.hero h1 { margin: 16px 0 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.hero p { margin: 8px 0 0; color: #e0e7ff; font-size: 14px; line-height: 1.6; }
+.hero-actions { display: flex; flex-direction: column; gap: 12px; }
+.total-card { display: flex; min-width: 170px; align-items: center; gap: 16px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 16px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); }
+.total-icon { display: flex; height: 44px; width: 44px; align-items: center; justify-content: center; border-radius: 12px; background: rgba(255, 255, 255, 0.15); }
+.total-label { margin: 0; color: #e0e7ff; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.total-value { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+
+/* Shared card container, plus search and filter controls. */
+.surface-card { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--surface); box-shadow: var(--card-shadow); transition: background 0.3s, border-color 0.3s; }
+.card-header { display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--border-subtle); padding: 20px; }
+.card-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; font-weight: 700; }
+.count-pill { border-radius: 9999px; padding: 2px 10px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 700; }
+.card-subtitle { margin: 2px 0 0; color: var(--text-muted); font-size: 12px; }
+.mobile-create { display: inline-flex; } /* only visible on phones */
+.filters { display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--border-subtle); padding: 16px; }
+.search-wrap, .select-wrap { position: relative; width: 100%; }
+.input-icon { position: absolute; top: 50%; left: 14px; color: var(--text-faint); pointer-events: none; transform: translateY(-50%); }
+.input-icon-right { right: 12px; left: auto; }
+.clear-search { position: absolute; top: 50%; right: 12px; border-radius: 9999px; padding: 2px; background: transparent; color: var(--text-faint); transform: translateY(-50%); }
+.clear-search:hover { background: var(--hover-bg); color: var(--page-text); }
+.input-field { width: 100%; border: 1px solid var(--field-border); border-radius: 12px; padding: 10px 14px; background: var(--field-bg); color: var(--page-text); font-size: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); outline: none; transition: border-color 0.2s, box-shadow 0.2s, background 0.3s; }
+.input-field::placeholder { color: var(--text-faint); }
+.input-field:focus { border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+.input-field:disabled { cursor: not-allowed; background: var(--disabled-bg); color: var(--text-faint); }
+.input-field.has-icon { padding-left: 42px; }
+.input-field.has-trailing-icon { padding-right: 38px; }
+.input-field.select-field { cursor: pointer; padding-left: 40px; padding-right: 36px; appearance: none; }
+.input-field.select-simple { cursor: pointer; }
+
+/* 6. TASK LIST — a table on desktop, cards on phones (see section 11). */
+.task-table-wrap { display: none; overflow-x: auto; }
+.task-table { width: 100%; min-width: 980px; border-collapse: collapse; text-align: left; }
+.task-table th { border-bottom: 1px solid var(--border-subtle); background: rgba(248, 250, 252, 0.7); padding: 14px 20px; color: var(--text-muted); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+html.dark .task-table th { background: rgba(30, 41, 59, 0.4); }
+.task-row { border-bottom: 1px solid var(--border-subtle); cursor: pointer; transition: background 0.2s; }
+.task-row:last-child { border-bottom: none; }
+.task-row:hover, .task-row:focus-visible { background: rgba(238, 242, 255, 0.7); }
+html.dark .task-row:hover, html.dark .task-row:focus-visible { background: rgba(30, 41, 59, 0.7); }
+.task-row td { padding: 16px 20px; vertical-align: middle; }
+.cell-status, .cell-owner, .cell-due, .cell-actions { white-space: nowrap; }
+.cell-title { max-width: 200px; }
+.cell-desc { max-width: 260px; }
+.task-title-text { display: block; overflow: hidden; color: var(--page-text); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; transition: color 0.2s; }
+.task-row:hover .task-title-text { color: var(--accent-text); }
+.task-desc-text { display: block; overflow: hidden; color: var(--text-muted); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.due-date { display: inline-flex; align-items: center; gap: 6px; color: var(--text-faint); font-size: 12px; white-space: nowrap; }
+.due-date.has-date { color: var(--secondary-button-text); }
+.due-date.overdue { color: #e11d48; font-weight: 600; }
+html.dark .due-date.overdue { color: #fb7185; }
+
+/* Status badges: four classes set local variables, one rule styles them all. */
+.status-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; padding: 4px 10px; background: var(--badge-bg); color: var(--badge-text); font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--badge-ring); }
+.status-dot { height: 6px; width: 6px; flex: none; border-radius: 9999px; background: var(--badge-dot); }
+.status-pending { --badge-bg: rgba(245, 158, 11, 0.12); --badge-text: #b45309; --badge-ring: rgba(245, 158, 11, 0.35); --badge-dot: #f59e0b; }
+.status-open { --badge-bg: rgba(205, 180, 219, 0.25); --badge-text: #6b21a8; --badge-ring: #cdb4db; --badge-dot: #cdb4db; }
+.status-progress { --badge-bg: rgba(59, 130, 246, 0.1); --badge-text: #1d4ed8; --badge-ring: rgba(59, 130, 246, 0.3); --badge-dot: #3b82f6; }
+.status-complete { --badge-bg: rgba(34, 197, 94, 0.1); --badge-text: #15803d; --badge-ring: rgba(34, 197, 94, 0.3); --badge-dot: #22c55e; }
+html.dark .status-pending { --badge-bg: rgba(245, 158, 11, 0.15); --badge-text: #fcd34d; --badge-ring: rgba(251, 191, 36, 0.4); }
+html.dark .status-open { --badge-bg: rgba(205, 180, 219, 0.15); --badge-text: #e9d5ff; --badge-ring: rgba(205, 180, 219, 0.5); }
+html.dark .status-progress { --badge-bg: rgba(59, 130, 246, 0.15); --badge-text: #93c5fd; --badge-ring: rgba(96, 165, 250, 0.4); }
+html.dark .status-complete { --badge-bg: rgba(34, 197, 94, 0.15); --badge-text: #86efac; --badge-ring: rgba(74, 222, 128, 0.4); }
+.owner { display: flex; align-items: center; gap: 10px; }
+.avatar { display: flex; height: 28px; width: 28px; flex: none; align-items: center; justify-content: center; border-radius: 9999px; background: linear-gradient(135deg, #c084fc, #6366f1); color: #ffffff; font-size: 10px; font-weight: 700; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1); }
+.owner-name { color: var(--secondary-button-text); font-size: 14px; font-weight: 500; }
+.task-actions { display: flex; align-items: center; gap: 6px; }
+.icon-btn { display: inline-flex; height: 32px; width: 32px; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--text-muted); transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.icon-btn:hover { background: var(--hover-bg); color: var(--page-text); }
+.icon-btn.task-toggle.is-done { color: #16a34a; background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.25); }
+.icon-btn.task-toggle.is-pending { color: var(--accent-text); background: var(--accent-soft); border-color: rgba(99, 102, 241, 0.2); }
+.icon-btn.delete-btn:hover { background: rgba(244, 63, 94, 0.1); color: #e11d48; border-color: rgba(244, 63, 94, 0.25); }
+
+.task-cards { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.task-card { width: 100%; cursor: pointer; border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface); color: var(--page-text); text-align: left; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.task-card:hover { transform: translateY(-2px); border-color: #a5b4fc; box-shadow: var(--card-shadow); }
+html.dark .task-card:hover { border-color: rgba(99, 102, 241, 0.5); }
+.task-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.task-card-arrow { color: var(--text-faint); transition: color 0.2s; }
+.task-card:hover .task-card-arrow { color: var(--accent); }
+.task-card h3 { margin: 4px 0 0; overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.task-card p { display: -webkit-box; overflow: hidden; margin: 8px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } /* two-line clamp */
+.task-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
+.card-owner { display: flex; align-items: center; gap: 8px; color: var(--secondary-button-text); font-size: 12px; font-weight: 500; }
+.card-owner .avatar { height: 24px; width: 24px; font-size: 9px; }
+.card-owner-name { display: block; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+
+/* 7. EMPTY STATES AND PAGE HEADINGS — used when a list or page has no content. */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 24px; text-align: center; }
+.empty-icon-wrap { position: relative; margin-bottom: 20px; }
+.empty-glow { position: absolute; inset: 0; border-radius: 9999px; background: rgba(129, 140, 248, 0.2); filter: blur(32px); }
+.empty-icon { position: relative; display: flex; height: 64px; width: 64px; align-items: center; justify-content: center; border: 1px solid #e0e7ff; border-radius: 16px; background: #eef2ff; color: var(--accent); }
+html.dark .empty-icon { border-color: rgba(99, 102, 241, 0.2); background: rgba(99, 102, 241, 0.1); color: #c7d2fe; }
+.empty-title { margin: 0; font-size: 18px; font-weight: 700; }
+.empty-desc { max-width: 360px; margin: 6px 0 0; color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+.empty-action { margin-top: 24px; }
+.breadcrumb { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 12px; font-weight: 500; }
+.breadcrumb a:hover { color: var(--accent-text); }
+.breadcrumb-current { color: var(--page-text); }
+.detail-header { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.detail-actions { display: flex; align-items: center; gap: 8px; }
+.page-title { margin: 12px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.page-subtitle { margin: 6px 0 0; color: var(--text-muted); font-size: 14px; }
+
+/* 8. TASK FORM — the markup lives in index.html's <template>. */
+.form-header { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-subtle); padding: 20px; }
+.form-header-icon { display: flex; height: 40px; width: 40px; flex: none; align-items: center; justify-content: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); }
+.form-header h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.form-header p { margin: 2px 0 0; color: var(--text-muted); font-size: 12px; }
+.form-body { display: flex; flex-direction: column; gap: 20px; padding: 24px 20px; }
+.form-row { display: flex; flex-direction: column; gap: 20px; }
+.field-label { display: block; margin-bottom: 6px; color: var(--secondary-button-text); font-size: 14px; font-weight: 600; }
+html.dark .field-label { color: var(--text-muted); }
+.required { color: #f43f5e; }
+.optional { margin-left: 4px; color: var(--text-faint); font-size: 11px; font-weight: 500; }
+.field-hint { margin: 6px 0 0; color: var(--text-muted); font-size: 12px; }
+textarea.input-field { min-height: 100px; resize: vertical; }
+.form-actions { display: flex; flex-direction: column-reverse; gap: 12px; border-top: 1px solid var(--border-subtle); padding: 20px; }
+
+/* 9. TOAST NOTIFICATIONS — JavaScript adds .toast, CSS makes it slide in. */
+.toast-region { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; width: calc(100% - 32px); max-width: 384px; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--surface); box-shadow: var(--card-shadow); pointer-events: auto; animation: slide-in 0.3s ease-out both; transition: opacity 0.2s, transform 0.2s; }
+html.dark .toast { border-color: #334155; background: #1e293b; }
+.toast-leave { opacity: 0; transform: translateX(24px); }
+.toast-success .toast-icon { color: #22c55e; }
+.toast-error .toast-icon { color: #f43f5e; }
+.toast-text { flex: 1; margin: 0; color: var(--page-text); font-size: 14px; font-weight: 600; }
+.toast-close { border-radius: 8px; padding: 4px; background: transparent; color: var(--text-faint); }
+.toast-close:hover { background: var(--hover-bg); color: var(--page-text); }
+
+/* 10. ANIMATIONS — named once, referenced by the rules above. */
+@keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* 11. RESPONSIVE RULES — mobile styles come first above; widen progressively. */
+@media (min-width: 640px) {
+  .nav-inner { padding: 0 24px; }
+  .brand-title { font-size: 16px; }
+  .brand-subtitle { display: block; }
+  .btn-compact { padding: 10px 16px; }
+  .hide-sm { display: inline; }
+  .main-content { padding: 32px 24px; }
+  .hero { padding: 40px 32px; }
+  .hero h1 { font-size: 30px; }
+  .hero-actions { flex-direction: row; align-items: center; }
+  .card-header { flex-direction: row; align-items: center; justify-content: space-between; padding: 20px 24px; }
+  .card-subtitle { font-size: 14px; }
+  .mobile-create { display: none; }
+  .filters { flex-direction: row; padding: 16px 24px; }
+  .select-wrap { width: 192px; }
+  .page-title { font-size: 30px; }
+  .form-header, .form-body, .form-actions { padding-left: 28px; padding-right: 28px; }
+  .form-header h2 { font-size: 18px; }
+  .form-row { flex-direction: row; }
+  .form-actions { flex-direction: row; justify-content: flex-end; }
+  .toast-region { right: 24px; bottom: 24px; }
+}
+
+@media (min-width: 768px) {
+  .task-table-wrap { display: block; }
+  .task-cards { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .nav-inner { padding: 0 32px; }
+  .nav-link { display: inline-flex; }
+  .main-content { padding-right: 32px; padding-left: 32px; }
+  .hero-inner { flex-direction: row; align-items: center; justify-content: space-between; }
+  .hero h1 { font-size: 36px; }
+  .detail-header { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+}
+
+@media (max-width: 639px) {
+  .hide-sm { display: none; }
+}
