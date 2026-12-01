@@ -20,12 +20,6 @@ That is it. There is nothing to install and nothing to compile.
 
 You can also double-click `index.html` directly, or serve the folder yourself:
 
-```bash
-python -m http.server 8000
-```
-
-Then visit `http://localhost:8000/index.html`.
-
 ## Features
 
 - Create, edit, and delete tasks.
